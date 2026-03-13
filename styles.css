@@ -361,6 +361,84 @@ pre {
 .num      { color: #d19a66; }
 .blank    { color: #4a5568; letter-spacing: 0.1em; font-style: italic; }
 
+/* Inline blank inputs (levels 2–3) */
+.blank-input {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    border: none;
+    border-bottom: 1.5px dashed rgba(139, 92, 246, 0.6);
+    border-radius: 0;
+    outline: none;
+    padding: 0 2px;
+    caret-color: #a78bfa;
+    vertical-align: baseline;
+    transition: border-color 0.2s, background 0.2s;
+    min-width: 6ch;
+}
+.blank-input:focus {
+    background: rgba(139, 92, 246, 0.08);
+    border-bottom-color: #a78bfa;
+}
+.blank-input.blank-correct {
+    border-bottom: 1.5px solid #10b981;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.06);
+}
+.blank-input.blank-wrong {
+    border-bottom: 1.5px solid #ef4444;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.06);
+}
+
+/* Blanks controls bar */
+.blanks-controls {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    flex-shrink: 0;
+}
+.blanks-controls.visible {
+    display: flex;
+}
+
+.btn-check-blanks {
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+}
+.btn-check-blanks:hover { opacity: 0.88; transform: translateY(-1px); }
+
+.btn-reveal-blanks {
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-reveal-blanks:hover { background: rgba(255,255,255,0.1); color: var(--text-main); }
+
+#blanks-feedback {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
 /* Practice area (level 4) */
 .practice-area {
     display: none;

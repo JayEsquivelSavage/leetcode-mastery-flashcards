@@ -79,9 +79,9 @@ function esc(s) {
 }
 
 // ── BLANKING ALGORITHM ───────────────────────────────────────────────────────
-function buildLevelCode(rawCode, level) {
-    if (level === 1) return rawCode;
+function buildLevelData(rawCode, level) {
     const lines = rawCode.split('\n');
+    if (level === 1) return lines.map(l => ({ type: 'code', content: l }));
     const STRUCTURAL = /^\s*(class |def |@|#|$)/;
     const blankable = lines
         .map((l, i) => ({ l, i }))
@@ -92,9 +92,22 @@ function buildLevelCode(rawCode, level) {
     const toBlank = new Set(blankable.slice(0, numBlank));
     return lines.map((line, i) => {
         if (toBlank.has(i)) {
-            return line.match(/^(\s*)/)[1] + '_____';
+            const indent = line.match(/^(\s*)/)[1];
+            const expected = line.trimStart();
+            return { type: 'blank', indent, expected };
         }
-        return line;
+        return { type: 'code', content: line };
+    });
+}
+
+function renderMixedCode(levelData) {
+    return levelData.map((item, idx) => {
+        if (item.type === 'blank') {
+            const w = Math.max(item.expected.length + 4, 8);
+            const safeExp = item.expected.replace(/"/g, '&quot;');
+            return `${item.indent}<input class="blank-input" data-idx="${idx}" data-expected="${safeExp}" style="width:${w}ch" spellcheck="false" autocomplete="off" autocorrect="off">`;
+        }
+        return syntaxHighlight(item.content);
     }).join('\n');
 }
 
@@ -125,6 +138,8 @@ const checkFeedback   = document.getElementById('check-feedback');
 const currentIndexEl  = document.getElementById('current-index');
 const totalCardsEl    = document.getElementById('total-cards');
 const masteredCountEl = document.getElementById('mastered-count');
+const blanksControls  = document.getElementById('blanks-controls');
+const blanksFeedback  = document.getElementById('blanks-feedback');
 const weekFilter      = document.getElementById('week-filter');
 const levelPills      = document.querySelectorAll('.level-pill');
 
@@ -193,16 +208,31 @@ function populateCard(card) {
 
 function renderCodeLevel(card, level) {
     checkFeedback.innerHTML = '';
+    blanksFeedback.textContent = '';
+
     if (level === 4) {
         codeDisplay.style.display = 'none';
         practiceArea.classList.add('visible');
+        blanksControls.classList.remove('visible');
         practiceInput.placeholder = '# Type your full solution here...\n# Tip: focus on structure first!';
         practiceInput.focus();
-    } else {
+    } else if (level === 2 || level === 3) {
         codeDisplay.style.display = '';
         practiceArea.classList.remove('visible');
-        const leveled = buildLevelCode(card.rawCode, level);
-        solutionCode.innerHTML = syntaxHighlight(leveled);
+        blanksControls.classList.add('visible');
+        const levelData = buildLevelData(card.rawCode, level);
+        solutionCode.innerHTML = renderMixedCode(levelData);
+        // Store expected answers on the container for reveal
+        codeDisplay.dataset.rawCode = card.rawCode;
+        // Focus first blank if any
+        const first = codeDisplay.querySelector('.blank-input');
+        if (first) first.focus();
+    } else {
+        // Level 1 — full syntax-highlighted code
+        codeDisplay.style.display = '';
+        practiceArea.classList.remove('visible');
+        blanksControls.classList.remove('visible');
+        solutionCode.innerHTML = syntaxHighlight(card.rawCode);
     }
 }
 
@@ -273,6 +303,72 @@ document.getElementById('clear-btn').addEventListener('click', e => {
     practiceInput.value = '';
     checkFeedback.innerHTML = '';
     practiceInput.focus();
+});
+
+// ── STOP INPUT EVENTS FROM FLIPPING CARD ────────────────────────────────────
+codeDisplay.addEventListener('click', e => {
+    if (e.target.classList.contains('blank-input')) e.stopPropagation();
+});
+codeDisplay.addEventListener('keydown', e => {
+    if (e.target.classList.contains('blank-input')) {
+        e.stopPropagation();
+        // Tab: jump to next/prev blank
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const inputs = [...codeDisplay.querySelectorAll('.blank-input')];
+            const idx = inputs.indexOf(e.target);
+            const next = e.shiftKey ? inputs[idx - 1] : inputs[idx + 1];
+            if (next) next.focus();
+        }
+        // Enter: jump to next blank
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const inputs = [...codeDisplay.querySelectorAll('.blank-input')];
+            const next = inputs[inputs.indexOf(e.target) + 1];
+            if (next) next.focus();
+        }
+    }
+});
+
+// ── CHECK BLANKS (levels 2–3) ────────────────────────────────────────────────
+document.getElementById('check-blanks-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    const inputs = [...codeDisplay.querySelectorAll('.blank-input')];
+    if (!inputs.length) return;
+    let correct = 0;
+    inputs.forEach(input => {
+        const expected = input.dataset.expected.trim();
+        const actual = input.value.trim();
+        input.classList.remove('blank-correct', 'blank-wrong');
+        if (actual === expected) {
+            input.classList.add('blank-correct');
+            correct++;
+        } else {
+            input.classList.add('blank-wrong');
+        }
+    });
+    const pct = Math.round((correct / inputs.length) * 100);
+    const emoji = pct === 100 ? '🏆' : pct >= 70 ? '💪' : '📖';
+    blanksFeedback.textContent = `${emoji} ${correct}/${inputs.length} correct`;
+    blanksFeedback.style.color = pct === 100 ? '#10b981' : pct >= 70 ? '#fbbf24' : '#ef4444';
+    if (pct === 100) {
+        const card = filteredCards[currentIndex];
+        masteredSet.add(`${card.week}-${card.title}`);
+        masteredCountEl.textContent = masteredSet.size;
+    }
+});
+
+// ── REVEAL BLANKS ─────────────────────────────────────────────────────────────
+document.getElementById('reveal-blanks-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    const inputs = [...codeDisplay.querySelectorAll('.blank-input')];
+    inputs.forEach(input => {
+        input.value = input.dataset.expected;
+        input.classList.remove('blank-wrong');
+        input.classList.add('blank-correct');
+    });
+    blanksFeedback.textContent = '👁 Revealed!';
+    blanksFeedback.style.color = 'var(--text-muted)';
 });
 
 // ── FLIP ─────────────────────────────────────────────────────────────────────
