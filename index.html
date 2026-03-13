@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeetCode Mastery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob flexblob-1"></div>
+        <div class="blob flexblob-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <h1>LeetCode Mastery</h1>
+            <div class="header-sub">
+                <select id="week-filter" class="week-filter">
+                    <option value="all">All Weeks</option>
+                    <option value="A1">Week A1 — Arrays & Hashmaps I</option>
+                    <option value="A2">Week A2 — Arrays & Hashmaps II</option>
+                    <option value="SW">Sliding Window / Two Pointers</option>
+                    <option value="B">Week B — Recursion & Backtracking</option>
+                    <option value="C">Week C — Linked Lists</option>
+                    <option value="D">Week D — Stacks & Queues</option>
+                    <option value="EF">Week E/F — Trees</option>
+                    <option value="G">Week G — Graphs</option>
+                    <option value="H">Week H — 1D Dynamic Programming</option>
+                    <option value="I">Week I — 2D Dynamic Programming</option>
+                    <option value="JK">Week J/K — Backtracking II</option>
+                    <option value="LM">Week L/M — Sorting & Binary Search</option>
+                </select>
+                <div class="mastery-counter">
+                    <span id="mastered-count">0</span> mastered
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="flashcard-container" id="flashcard-container">
+                <div class="flashcard" id="flashcard">
+                    <!-- Front -->
+                    <div class="card-face card-front">
+                        <div class="card-header">
+                            <span class="difficulty" id="difficulty-badge">Easy</span>
+                            <span class="topic" id="topic-badge">Arrays & Hashing</span>
+                        </div>
+                        <div class="week-label" id="week-label">Week A1</div>
+                        <h2 class="problem-title" id="problem-title">Loading...</h2>
+                        <div class="problem-desc" id="problem-desc">Loading description...</div>
+                        <div class="hint">Click card to flip • Space to flip • ← → to navigate</div>
+                    </div>
+
+                    <!-- Back -->
+                    <div class="card-face card-back">
+                        <div class="solution-header">
+                            <h3 id="back-problem-title">Optimal Solution</h3>
+                            <span class="complexity" id="complexity-badge">O(?) Time | O(?) Space</span>
+                        </div>
+
+                        <!-- Level Pills -->
+                        <div class="level-pills" id="level-pills">
+                            <button class="level-pill active" data-level="1">👁 Study</button>
+                            <button class="level-pill" data-level="2">🔍 Guided</button>
+                            <button class="level-pill" data-level="3">⚡ Challenge</button>
+                            <button class="level-pill" data-level="4">✍️ Master</button>
+                        </div>
+
+                        <div class="solution-explanation" id="solution-explanation">Loading explanation...</div>
+
+                        <!-- Code view (levels 1–3) -->
+                        <div class="code-container" id="code-display">
+                            <pre><code id="solution-code">Loading code...</code></pre>
+                        </div>
+
+                        <!-- Type-it-yourself (level 4) -->
+                        <div class="practice-area" id="practice-area">
+                            <textarea id="practice-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="# Type your full solution here..."></textarea>
+                            <div class="practice-controls">
+                                <button class="btn btn-check" id="check-btn">✓ Check Answer</button>
+                                <button class="btn btn-peek" id="peek-btn">👁 Peek</button>
+                                <button class="btn btn-clear" id="clear-btn">✕ Clear</button>
+                            </div>
+                            <div id="check-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-icon" id="prev-btn" aria-label="Previous Card">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div class="progress">
+                    <span id="current-index">1</span> / <span id="total-cards">1</span>
+                </div>
+                <button class="btn btn-icon" id="next-btn" aria-label="Next Card">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-outline" id="need-review-btn">🚩 Flag for Review</button>
+                <button class="btn btn-primary" id="got-it-btn">Got It! ✓</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="cards.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
